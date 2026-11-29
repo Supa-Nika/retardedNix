@@ -11,10 +11,14 @@ include "dms/cursor.kdl"
 include "dms/outputs.kdl"
 include "dms/wpblur.kdl"
 
-output "HDMI-A-1" {
-    // Replace "HDMI-A-1" with your connector name from `niri msg outputs`
-    // Use the exact resolution and rate reported by `niri msg outputs`
+output "Iiyama North America PL2474H 1166804012967" {
     mode "1920x1080@75.001"
+    position x=0 y=90
+}
+
+output "PNP(AOC) 25G42E 1322131231233" {
+    mode "1920x1080@200.000"
+    position x=1920 y=0
 }
 
 input {
@@ -46,9 +50,13 @@ spawn-at-startup "xwayland-satellite"
 
 spawn-at-startup "niriusd"
 
-spawn-at-startup "rivalcfg -C 0000ff -c 0000ff --z2 0000ff --z3 0000ff --z4 0000ff --z5 0000ff --z6 0000ff --z7 0000ff --z8 0000ff --z9 0000ff"
+spawn-sh-at-startup "rivalcfg -C 0000ff -c 0000ff --z2 0000ff --z3 0000ff --z4 0000ff --z5 0000ff --z6 0000ff --z7 0000ff --z8 0000ff --z9 0000ff"
 
 binds {
+    
+    Mod+XF86AudioRaiseVolume cooldown-ms=30 { spawn "busctl" "--user" "--" "call" "rs.wl-gammarelay" "/" "rs.wl.gammarelay" "UpdateBrightness" "d" "0.05"; }
+    Mod+XF86AudioLowerVolume cooldown-ms=30 { spawn "busctl" "--user" "--" "call" "rs.wl-gammarelay" "/" "rs.wl.gammarelay" "UpdateBrightness" "d" "-0.05"; }
+  
     // ---- apps -----------------------------------------------------
     Mod+T { spawn "kitty"; }
     Mod+Q { close-window; }
@@ -136,6 +144,9 @@ binds {
     XF86AudioNext { spawn "dms" "ipc" "call" "mpris" "next"; }
     XF86AudioPrev { spawn "dms" "ipc" "call" "mpris" "previous"; }
 
+
+    Alt+WheelScrollUp cooldown-ms=100 { focus-column-right; }
+    Alt+WheelScrollDown  cooldown-ms=100 { focus-column-left; }
     // ---- session -------------------------------------------------
     // Mod+Shift+E { quit; }
     // Mod+Shift+P { power-off-monitors; }

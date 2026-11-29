@@ -30,6 +30,7 @@
 
   boot.extraModprobeConfig = ''
     options v4l2loopback devices=2 video_nr=10,11 card_label="DroidCam,OBS Virtual Camera" exclusive_caps=1,1
+    options nvidia NVreg_RegistryDwords="RMUseSwI2c=0x01;RMI2cSpeed=100"
   '';
 
   boot.supportedFilesystems = [ "ntfs" "exfat" "btrfs" ];

@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-  obs-face-tracker = pkgs.callPackage ../../pkgs/obs-face-tracker.nix { };
+  # obs-face-tracker = pkgs.callPackage ../../pkgs/obs-face-tracker.nix { };
 in
 {
   programs.obs-studio = {
@@ -17,7 +17,7 @@ in
       pkgs.obs-studio-plugins.obs-recursion-effect
       pkgs.obs-studio-plugins.wlrobs
       pkgs.obs-studio-plugins.obs-dvd-screensaver
-      obs-face-tracker
+      # obs-face-tracker
     ];
   };
 }

@@ -17,7 +17,7 @@ in
     ../../modules/desktop/nvidia.nix
     ../../modules/desktop/desktop.nix
     ../../modules/desktop/gaming.nix
-    #../../modules/desktop/obs.nix
+    ../../modules/desktop/obs.nix
     ../../modules/desktop/networking.nix
     ../../modules/desktop/streamDeck.nix
     ../../modules/desktop/waydroid.nix
@@ -28,9 +28,12 @@ in
   users.users.${username} = {
     isNormalUser = true;
     description = username;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" "dialout" "uucp" "i2c" "render" "adbusers" "libvirtd" "kvm" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" "dialout" "uucp" "i2c" "render" "adbusers" "libvirtd" "kvm" "vboxusers" ];
     shell = pkgs.bash;
   };
+
+  virtualisation.virtualbox.host.enable = true;
+  virtualisation.virtualbox.host.enableExtensionPack = false;
 
   environment.systemPackages = with pkgs; [
     kitty
@@ -75,7 +78,6 @@ in
     v4l-utils
     pulseaudio
     ydotool
-    ddcutil
     xwayland
     parted
     xorriso
@@ -87,9 +89,23 @@ in
     scrcpy
     r2modman
     dotnet-sdk_10
+    virtualboxKvm
     # gnome-boxes
-    
+    wl-gammarelay-rs
   ];
+
+  security.rtkit.enable = true;
+
+
+  services.keyd = {
+    enable = true;
+    keyboards.sidebutton = {
+      ids = [ "1038:183c" ];
+      settings.main = {
+        f1 = "overloadt(alt, f1, 200)";
+      };
+    };
+  };
 
   fonts.packages = [ pkgs.noto-fonts-cjk-sans ];
 
@@ -147,7 +163,6 @@ in
 
   xdg.portal = {
     enable = true;
-    wlr.enable = true;
     extraPortals = [ 
       pkgs.xdg-desktop-portal-gnome
       pkgs.xdg-desktop-portal-gtk 
@@ -171,6 +186,18 @@ in
       YTDLP_CLIENTS = "visionos";
       TEMP_VC_CATEGORY_ID = "1454932444825260262";
       VC_COMMAND_COOLDOWN = "10";
+    };
+  };
+
+  systemd.user.services.wl-gammarelay-rs = {
+    enable = true;
+    description = "wl-gammarelay-rs";
+    wantedBy = [ "graphical-session.target" ];
+    partOf   = [ "graphical-session.target" ];
+    after    = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.wl-gammarelay-rs}/bin/wl-gammarelay-rs run";
+      Restart = "on-failure";
     };
   };
 
