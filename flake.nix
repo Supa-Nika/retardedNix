@@ -32,9 +32,11 @@
 
     # Deadlock mod manager (if "stable" doesn't exist, use "github:Slush97/grimoire")
     grimoire.url = "github:Slush97/grimoire/stable";
+
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
   };
 
-  outputs = { self, nixpkgs, home-manager, dms, dgop, tardbot, rivalcfg-src, grimoire, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, nix-flatpak, dms, dgop, tardbot, rivalcfg-src, grimoire, ... }@inputs:
     let
       system = "x86_64-linux";
 
@@ -83,6 +85,8 @@
             home-manager.users.${username} = import ./home/home.nix;
             home-manager.backupFileExtension = "hm-bak";
           }
+
+          nix-flatpak.nixosModules.nix-flatpak
 
           tardbot.nixosModules.default
         ];

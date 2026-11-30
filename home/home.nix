@@ -51,7 +51,6 @@
     mpv
     imv            # image viewer
     vlc
-    vesktop
     droidcam
     jetbrains.clion
     cura-appimage
@@ -100,8 +99,8 @@
   services.udiskie.enable = true;
 
   programs.bash = {
-  enable = true;
-};
+    enable = true;
+  };
 
   # atuin lives in ./atuin.nix (shared with the server)
 

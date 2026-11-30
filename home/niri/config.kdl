@@ -52,6 +52,10 @@ spawn-at-startup "niriusd"
 
 spawn-sh-at-startup "rivalcfg -C 0000ff -c 0000ff --z2 0000ff --z3 0000ff --z4 0000ff --z5 0000ff --z6 0000ff --z7 0000ff --z8 0000ff --z9 0000ff"
 
+// debug {
+//     force-pipewire-invalid-modifier
+// }
+
 binds {
     
     Mod+XF86AudioRaiseVolume cooldown-ms=30 { spawn "busctl" "--user" "--" "call" "rs.wl-gammarelay" "/" "rs.wl.gammarelay" "UpdateBrightness" "d" "0.05"; }

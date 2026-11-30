@@ -53,7 +53,6 @@ in
     kdePackages.gwenview
     kdePackages.kolourpaint
     kdePackages.ark
-    bazaar
     unrar
     arduino-cli
     gcc
@@ -120,7 +119,30 @@ in
     "ventoy-1.1.12"
   ];
 
-  services.flatpak.enable = true;
+  services.flatpak = {
+    enable = true;
+
+    remotes = [{
+      name = "flathub";
+      location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
+    }];
+
+    packages = [
+      "com.github.tchx84.Flatseal"
+      "com.google.AndroidStudio"
+      "com.usebottles.bottles"
+      "dev.vencord.Vesktop"
+      "org.vinegarhq.Sober"
+    ];
+
+    update.onActivation = true;
+    update.auto = {
+      enable = true;
+      onCalendar = "weekly";
+    };
+
+    overrides."dev.vencord.Vesktop".Context.filesystems = [ "home" ];
+  };
 
   programs.appimage.enable = true;
   programs.appimage.binfmt = true;
@@ -158,16 +180,6 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-  };
-
-
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ 
-      pkgs.xdg-desktop-portal-gnome
-      pkgs.xdg-desktop-portal-gtk 
-    ];
-    config.common.default = "*";
   };
 
   services.ratbagd.enable = true;
