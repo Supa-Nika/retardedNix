@@ -11,7 +11,7 @@ include "dms/cursor.kdl"
 include "dms/outputs.kdl"
 include "dms/wpblur.kdl"
 
-output "Iiyama North America PL2474H 1166804012967" {
+output "iiyama Corporation PL2474H 1166804012967" {
     mode "1920x1080@75.001"
     position x=0 y=90
 }

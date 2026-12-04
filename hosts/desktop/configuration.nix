@@ -1,4 +1,4 @@
-{ config, pkgs, username, ... }:
+{ config, pkgs, lib, username, ... }:
 
 let
   #qemuFresh = import ../../pkgs/qemu-fresh.nix { inherit pkgs; }; 
@@ -14,7 +14,7 @@ in
 
     # desktop-specific
     ../../modules/desktop/boot.nix
-    ../../modules/desktop/nvidia.nix
+    ../../modules/desktop/amdgpu.nix
     ../../modules/desktop/desktop.nix
     ../../modules/desktop/gaming.nix
     ../../modules/desktop/obs.nix
@@ -32,8 +32,8 @@ in
     shell = pkgs.bash;
   };
 
-  virtualisation.virtualbox.host.enable = true;
-  virtualisation.virtualbox.host.enableExtensionPack = false;
+  # virtualisation.virtualbox.host.enable = true;
+  # virtualisation.virtualbox.host.enableExtensionPack = false;
 
   environment.systemPackages = with pkgs; [
     kitty
@@ -93,6 +93,9 @@ in
     wl-gammarelay-rs
   ];
 
+  nixpkgs.config.allowInsecurePredicate = pkg:
+    builtins.elem (lib.getName pkg) [ "clion" "rider" "ventoy" ];
+
   security.rtkit.enable = true;
 
 
@@ -114,10 +117,6 @@ in
   # virtualisation.libvirtd = {
   #   enable = true;
   # };
-
-  nixpkgs.config.permittedInsecurePackages = [
-    "ventoy-1.1.12"
-  ];
 
   services.flatpak = {
     enable = true;

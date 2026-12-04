@@ -5,7 +5,7 @@
 {
   networking.networkmanager.enable = true;
 
-  networking.interfaces.enp2s0.ipv4.addresses = [ {
+  networking.interfaces.enp4s0.ipv4.addresses = [ {
     address = "192.168.1.69";
     prefixLength = 24;
   } ];

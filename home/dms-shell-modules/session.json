@@ -65,7 +65,7 @@
   "brightnessExponentValues": {},
   "selectedGpuIndex": 0,
   "nvidiaGpuTempEnabled": false,
-  "nonNvidiaGpuTempEnabled": false,
+  "nonNvidiaGpuTempEnabled": true,
   "enabledGpuPciIds": [],
   "wifiDeviceOverride": "",
   "weatherHourlyDetailed": true,
