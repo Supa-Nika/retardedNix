@@ -1,7 +1,25 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
+let
+  # sessions = config.services.displayManager.sessionData.desktops;
+
+  # Runs inside the X server before the session starts
+  # xsessionWrapper = pkgs.writeShellScript "xsession-wrapper" ''
+  #   ${pkgs.xorg.xrandr}/bin/xrandr \
+  #     --output HDMI-A-1 --mode 1920x1080 --rate 75 --pos 0x0 --primary \
+  #     --output HDMI-A-2 --mode 1920x1080 --rate 75 --pos 1920x0
+  #   ${pkgs.xorg.xrandr}/bin/xrandr --setmonitor RACE 3840/1060x1080/300+0+0 HDMI-A-1,HDMI-A-2
+  #   exec "$@"
+  # '';
+  in
 {
   programs.niri.enable = true;
+
+  # services.xserver = {
+  #   enable = true;
+  #   windowManager.i3.enable = true;
+  #   displayManager.startx.enable = true;
+  # };
 
   services.greetd = {
     enable = true;
@@ -11,6 +29,17 @@
         user = "greeter";
       };
     };
+    # settings.default_session = {
+    #   command = ''
+    #     ${pkgs.tuigreet}/bin/tuigreet \
+    #       --time --remember --remember-session --asterisks \
+    #       --sessions ${sessions}/share/wayland-sessions \
+    #       --xsessions ${sessions}/share/xsessions \
+    #       --xsession-wrapper "/run/current-system/sw/bin/startx ${xsessionWrapper} --" \
+    #       --cmd niri-session
+    #   '';
+    #   user = "greeter";
+    # };
   };
 
   services.logind.settings.Login.HandlePowerKey = "poweroff";

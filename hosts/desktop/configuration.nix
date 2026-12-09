@@ -36,6 +36,7 @@ in
   # virtualisation.virtualbox.host.enableExtensionPack = false;
 
   environment.systemPackages = with pkgs; [
+    msedit
     kitty
     wl-clipboard
     grim
@@ -47,8 +48,6 @@ in
     xwayland-satellite
     #vscode
     vscodium
-    nvitop
-    protonup-qt
     audacity
     kdePackages.gwenview
     kdePackages.kolourpaint
@@ -69,7 +68,6 @@ in
     perl
     beammp-launcher
     steam-run
-    gamescope
     pavucontrol
     jdk25
     awww
@@ -80,8 +78,6 @@ in
     xwayland
     parted
     xorriso
-    vulkan-tools
-    mesa-demos
     #qemuFresh # remember to update later when nixpkgs catches up
     piper
     kdePackages.kdeconnect-kde
@@ -91,7 +87,22 @@ in
     virtualboxKvm
     # gnome-boxes
     wl-gammarelay-rs
+    opencode
   ];
+
+
+  services.ollama = {
+    enable = true;
+    package = pkgs.ollama-rocm;   # AMD
+    environmentVariables = {
+      OLLAMA_CONTEXT_LENGTH = "32768";
+    };
+  };
+
+  services.hardware.openrgb = {
+    enable = true;
+    package = pkgs.openrgb-with-all-plugins;
+  };
 
   nixpkgs.config.allowInsecurePredicate = pkg:
     builtins.elem (lib.getName pkg) [ "clion" "rider" "ventoy" ];
@@ -132,6 +143,9 @@ in
       "com.usebottles.bottles"
       "dev.vencord.Vesktop"
       "org.vinegarhq.Sober"
+      "it.mijorus.gearlever"
+      "net.davidotek.pupgui2"
+      "ai.lmstudio.lm-studio"
     ];
 
     update.onActivation = true;
@@ -151,9 +165,22 @@ in
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [
-      stdenv.cc.cc
+      stdenv.cc.cc.lib
       zlib
       glibc
+      libGL
+      libGLU
+      vulkan-loader
+      libx11
+      libxext
+      libxrender
+      libxi
+      libxcursor
+      libxrandr
+      libxcb
+      fontconfig
+      freetype
+      glib
     ];
   };
 

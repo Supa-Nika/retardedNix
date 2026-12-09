@@ -7,8 +7,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.systemd-boot.configurationLimit = 5;
 
-  # Optional: load amdgpu early for a clean framebuffer handoff
-  boot.initrd.kernelModules = [ "amdgpu" ];
+  # amdgpu is loaded early via hardware.amdgpu.initrd.enable (see amdgpu.nix)
 
   boot.extraModulePackages = [
     config.boot.kernelPackages.v4l2loopback
