@@ -236,8 +236,12 @@ in
     partOf   = [ "graphical-session.target" ];
     after    = [ "graphical-session.target" ];
     # wlr-gamma-control is a Wayland protocol; skip the daemon in the
-    # X11/i3 session instead of restart-looping there.
-    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
+    # X11/i3 session instead of restart-looping there.  Gate on the Wayland
+    # socket rather than ConditionEnvironment=WAYLAND_DISPLAY: niri imports
+    # WAYLAND_DISPLAY into the systemd --user manager only around when
+    # graphical-session.target is reached, which made the condition fail on
+    # login and left the daemon dead even under niri.
+    unitConfig.ConditionPathExistsGlob = "%t/wayland-*";
     serviceConfig = {
       ExecStart = "${pkgs.wl-gammarelay-rs}/bin/wl-gammarelay-rs run";
       Restart = "on-failure";
