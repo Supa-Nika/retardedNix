@@ -4,8 +4,13 @@
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
-    extraPackages = [ pkgs.rocmPackages.clr.icd ];
+    extraPackages = [ 
+      pkgs.mesa.opencl
+      pkgs.ocl-icd
+    ];
   };
+
+  environment.variables.RUSTICL_ENABLE = "radeonsi";
 
   hardware.amdgpu.initrd.enable = true;
   # amdgpu needs firmware blobs; the 9070 XT won't work properly without this
@@ -17,6 +22,7 @@
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
+    RUSTICL_ENABLE = "radeonsi";
   };
 
   environment.systemPackages = with pkgs; [

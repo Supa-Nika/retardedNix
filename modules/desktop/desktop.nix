@@ -1,46 +1,35 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 let
-  # sessions = config.services.displayManager.sessionData.desktops;
-
-  # Runs inside the X server before the session starts
-  # xsessionWrapper = pkgs.writeShellScript "xsession-wrapper" ''
-  #   ${pkgs.xorg.xrandr}/bin/xrandr \
-  #     --output HDMI-A-1 --mode 1920x1080 --rate 75 --pos 0x0 --primary \
-  #     --output HDMI-A-2 --mode 1920x1080 --rate 75 --pos 1920x0
-  #   ${pkgs.xorg.xrandr}/bin/xrandr --setmonitor RACE 3840/1060x1080/300+0+0 HDMI-A-1,HDMI-A-2
-  #   exec "$@"
-  # '';
-  in
+  # Session desktop files supplied by NixOS (niri + i3).
+  sessions = config.services.displayManager.sessionData.desktops;
+in
 {
   programs.niri.enable = true;
 
-  # services.xserver = {
-  #   enable = true;
-  #   windowManager.i3.enable = true;
-  #   displayManager.startx.enable = true;
-  # };
-
   services.greetd = {
     enable = true;
+    useTextGreeter = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --asterisks --cmd niri-session";
+        # F3 in tuigreet shows the sessions: niri (the default) and the
+        # single-wide-screen i3 X11 fallback.  --remember-session is
+        # deliberately not used, so a one-off X11 login never replaces
+        # niri as the default session.
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --sessions ${sessions}/share/wayland-sessions --xsessions ${sessions}/share/xsessions --cmd niri-session";
         user = "greeter";
       };
     };
-    # settings.default_session = {
-    #   command = ''
-    #     ${pkgs.tuigreet}/bin/tuigreet \
-    #       --time --remember --remember-session --asterisks \
-    #       --sessions ${sessions}/share/wayland-sessions \
-    #       --xsessions ${sessions}/share/xsessions \
-    #       --xsession-wrapper "/run/current-system/sw/bin/startx ${xsessionWrapper} --" \
-    #       --cmd niri-session
-    #   '';
-    #   user = "greeter";
-    # };
   };
+
+  # NixOS never restarts a display manager on `switch` (so a rebuild does
+  # not kill the running session), which also means changes to the session
+  # list above only take effect after a reboot.  That is why a switched
+  # i3 session kept starting with the old xsession script and put the
+  # monitors back in the wrong order.  Force the restart: a switch now
+  # always applies the new session setup, at the cost of ending the
+  # current graphical session (the login screen comes back).
+  systemd.services.greetd.restartIfChanged = lib.mkForce true;
 
   services.logind.settings.Login.HandlePowerKey = "poweroff";
 
@@ -87,7 +76,13 @@ let
     monospace = [ "JetBrainsMono Nerd Font" ];
   };
 
-  xdg.mime.enable = true;
+  xdg.mime = {
+    enable = true;
+    defaultApplications = {
+      "inode/directory" = "org.kde.dolphin.desktop";
+    };
+  };
+
   xdg.menus.enable = true;
   environment.etc."xdg/menus/applications.menu".text = 
     builtins.readFile "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";

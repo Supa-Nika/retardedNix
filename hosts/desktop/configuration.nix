@@ -16,6 +16,7 @@ in
     ../../modules/desktop/boot.nix
     ../../modules/desktop/amdgpu.nix
     ../../modules/desktop/desktop.nix
+    ../../modules/desktop/x11.nix
     ../../modules/desktop/gaming.nix
     ../../modules/desktop/obs.nix
     ../../modules/desktop/networking.nix
@@ -181,6 +182,7 @@ in
       fontconfig
       freetype
       glib
+      ocl-icd
     ];
   };
 
@@ -233,6 +235,9 @@ in
     wantedBy = [ "graphical-session.target" ];
     partOf   = [ "graphical-session.target" ];
     after    = [ "graphical-session.target" ];
+    # wlr-gamma-control is a Wayland protocol; skip the daemon in the
+    # X11/i3 session instead of restart-looping there.
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
     serviceConfig = {
       ExecStart = "${pkgs.wl-gammarelay-rs}/bin/wl-gammarelay-rs run";
       Restart = "on-failure";

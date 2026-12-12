@@ -101,6 +101,9 @@
 
   programs.bash = {
     enable = true;
+    sessionVariables = {
+      OPENCODE_ENABLE_EXA = "1";
+    };
   };
 
   # atuin lives in ./atuin.nix (shared with the server)

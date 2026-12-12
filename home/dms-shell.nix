@@ -5,6 +5,11 @@
     inputs.dms.homeModules.dank-material-shell
   ];
 
+  # DMS is a Wayland shell.  Do not try to start it in the X11/i3
+  # fallback session; the service manager only has WAYLAND_DISPLAY set
+  # when a Wayland compositor (niri) is running.
+  systemd.user.services.dms.Unit.ConditionEnvironment = "WAYLAND_DISPLAY";
+
   programs.dank-material-shell = {
     enable = true;
 
