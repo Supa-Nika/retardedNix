@@ -151,6 +151,49 @@ let
     esac
   '';
 
+  # Mod+R cycles the focused column between 1/4, 1/2, 3/4 and fullscreen
+  # (the same idea as niri's column-width cycle).
+  i3CycleWidth = pkgs.writeShellScriptBin "i3-cycle-width" ''
+    set -euo pipefail
+
+    I3MSG="${pkgs.i3}/bin/i3-msg"
+    JQ="${getExe pkgs.jq}"
+
+    # Focused window: content width and fullscreen state.  The workspace
+    # width is the reference for the fractions.
+    read -r width fullscreen < <(
+      $I3MSG -t get_tree | $JQ -r '
+        [.. | objects
+          | select((.focused // false) and ((.window // 0) != 0))
+          | "\(.rect.width) \(.fullscreen_mode // 0)"]
+        | first // "0 0"'
+    )
+    workspace_width=$(
+      $I3MSG -t get_workspaces | $JQ -r '[.[] | select(.focused) | .rect.width] | first // 0'
+    )
+
+    [ "$width" -gt 0 ] 2>/dev/null || exit 0
+    [ "$workspace_width" -gt 0 ] 2>/dev/null || exit 0
+
+    # Fullscreen is the last step; the next press goes back to 1/4.
+    if [ "$fullscreen" -ne 0 ]; then
+      $I3MSG fullscreen disable
+      $I3MSG resize set width 25 ppt
+      exit 0
+    fi
+
+    percent=$(( width * 100 / workspace_width ))
+    if [ "$percent" -lt 37 ]; then
+      $I3MSG resize set width 50 ppt
+    elif [ "$percent" -lt 62 ]; then
+      $I3MSG resize set width 75 ppt
+    elif [ "$percent" -lt 87 ]; then
+      $I3MSG fullscreen enable
+    else
+      $I3MSG resize set width 25 ppt
+    fi
+  '';
+
   i3Screenshot = pkgs.writeShellScriptBin "i3-screenshot" ''
     set -euo pipefail
     mode="''${1:-region}"
@@ -199,6 +242,7 @@ in
         xrandrWide
         i3PowerMenu
         i3ControlCenter
+        i3CycleWidth
         i3Screenshot
         i3Wallpaper
       ] ++ (with pkgs; [

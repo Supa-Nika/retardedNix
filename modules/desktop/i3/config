@@ -13,7 +13,7 @@ font pango:Inter 10
 # Tiling behaviour close to niri's defaults.
 default_orientation horizontal
 workspace_layout default
-default_border pixel 1
+default_border pixel 3
 hide_edge_borders smart
 gaps inner 8
 gaps outer 8
@@ -23,9 +23,9 @@ mouse_warping none
 workspace_auto_back_and_forth yes
 
 # Dark palette shared with the Wayland session.
-client.focused          #4c7899 #285577 #ffffff #2e9ef4 #285577
-client.focused_inactive #333333 #5f676a #ffffff #484e50 #5f676a
-client.unfocused        #333333 #222222 #888888 #292d2e #222222
+client.focused          #89b4fa #285577 #ffffff #89b4fa #89b4fa
+client.focused_inactive #313244 #1e1e2e #a6adc8 #313244 #313244
+client.unfocused        #181825 #1e1e2e #6c7086 #181825 #181825
 client.urgent           #2f343a #900000 #ffffff #900000 #900000
 client.placeholder      #000000 #0c0c0c #ffffff #000000 #0c0c0c
 
@@ -47,7 +47,7 @@ bindsym $mod+p exec --no-startup-id dunstify -t 2000 "Mod+P" "nirius follow-mode
 
 # --- DMS panels / launchers, mapped to X11 tools --------------------
 bindsym $mod+d exec --no-startup-id rofi -show drun -show-icons
-bindsym $mod+Space exec --no-startup-id rofi -show window -show-icons
+bindsym $mod+space exec --no-startup-id rofi -show window -show-icons
 bindsym $mod+n exec --no-startup-id dunstctl history-pop
 bindsym $mod+m exec --no-startup-id i3-control-center
 bindsym $mod+v exec --no-startup-id env CM_LAUNCHER=rofi clipmenu
@@ -79,17 +79,8 @@ bindsym $mod+Page_Down focus down
 bindsym $mod+Shift+Page_Up move up
 bindsym $mod+Shift+Page_Down move down
 
-# niri's Mod+R cycles column width; i3 uses a resize mode on the same key.
-bindsym $mod+r mode "resize"
-mode "resize" {
-    bindsym Left resize shrink width 5 ppt or 10 px
-    bindsym Right resize grow width 5 ppt or 10 px
-    bindsym Up resize shrink height 5 ppt or 10 px
-    bindsym Down resize grow height 5 ppt or 10 px
-    bindsym Return mode "default"
-    bindsym Escape mode "default"
-    bindsym $mod+r mode "default"
-}
+# niri's Mod+R cycles column width: 1/4 -> 1/2 -> 3/4 -> fullscreen.
+bindsym $mod+r exec --no-startup-id i3-cycle-width
 
 bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+f fullscreen toggle global
@@ -125,8 +116,8 @@ bindsym $mod+XF86AudioRaiseVolume exec --no-startup-id brightnessctl set 5%+
 bindsym $mod+XF86AudioLowerVolume exec --no-startup-id brightnessctl set 5%-
 
 # --- mouse wheel focus (Alt+wheel in niri) --------------------------
-bindsym --whole-window Alt+button4 focus right
-bindsym --whole-window Alt+button5 focus left
+bindsym --whole-window Mod1+button4 focus right
+bindsym --whole-window Mod1+button5 focus left
 
 # --- bar ------------------------------------------------------------
 bar {

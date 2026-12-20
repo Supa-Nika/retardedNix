@@ -83,12 +83,10 @@ in
     piper
     kdePackages.kdeconnect-kde
     scrcpy
-    r2modman
     dotnet-sdk_10
     virtualboxKvm
     # gnome-boxes
     wl-gammarelay-rs
-    opencode
   ];
 
 
@@ -232,16 +230,16 @@ in
   systemd.user.services.wl-gammarelay-rs = {
     enable = true;
     description = "wl-gammarelay-rs";
-    wantedBy = [ "graphical-session.target" ];
-    partOf   = [ "graphical-session.target" ];
-    after    = [ "graphical-session.target" ];
-    # wlr-gamma-control is a Wayland protocol; skip the daemon in the
-    # X11/i3 session instead of restart-looping there.  Gate on the Wayland
-    # socket rather than ConditionEnvironment=WAYLAND_DISPLAY: niri imports
-    # WAYLAND_DISPLAY into the systemd --user manager only around when
-    # graphical-session.target is reached, which made the condition fail on
-    # login and left the daemon dead even under niri.
-    unitConfig.ConditionPathExistsGlob = "%t/wayland-*";
+    # wlr-gamma-control is a Wayland protocol, so follow niri's unit rather
+    # than graphical-session.target: the systemd --user manager can outlive
+    # a session switch (a stale closing X11 session keeps it alive), leaving
+    # graphical-session.target active from the i3 login and never retrying
+    # this unit when niri comes back.  niri.service starts with every niri
+    # session, so the daemon starts there and stops with the compositor,
+    # and it never runs in the X11/i3 session.
+    wantedBy = [ "niri.service" ];
+    partOf   = [ "niri.service" ];
+    after    = [ "niri.service" ];
     serviceConfig = {
       ExecStart = "${pkgs.wl-gammarelay-rs}/bin/wl-gammarelay-rs run";
       Restart = "on-failure";

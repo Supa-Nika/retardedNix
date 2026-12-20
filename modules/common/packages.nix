@@ -10,6 +10,7 @@
     killall
     psmisc
     fastfetch
+    dmidecode
     ffmpeg
 
     atuin
@@ -27,5 +28,7 @@
     python314
     python314Packages.pip
     nodejs_26
+
+    opencode
   ];
 }

@@ -104,6 +104,9 @@
     sessionVariables = {
       OPENCODE_ENABLE_EXA = "1";
     };
+    shellAliases = {
+      lms = "${config.home.homeDirectory}/.var/app/ai.lmstudio.lm-studio/.lmstudio/bin/lms";
+    };
   };
 
   # atuin lives in ./atuin.nix (shared with the server)

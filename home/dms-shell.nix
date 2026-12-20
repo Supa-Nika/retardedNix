@@ -5,16 +5,19 @@
     inputs.dms.homeModules.dank-material-shell
   ];
 
-  # DMS is a Wayland shell, so keep it out of the X11/i3 fallback session.
-  # Gating on ConditionEnvironment=WAYLAND_DISPLAY is racy: niri imports its
-  # environment into the systemd --user manager only around the time
-  # graphical-session.target is reached, so on login the condition was
-  # evaluated before WAYLAND_DISPLAY existed and the unit stayed skipped
-  # for the whole session.  The compositor's Wayland socket, however, always
-  # exists by the time the target is reached (niri.service is ordered
-  # Before=graphical-session.target), so gate on the socket instead.  Under
-  # i3 there is no Wayland socket, so the unit is skipped there as intended.
-  systemd.user.services.dms.Unit.ConditionPathExistsGlob = "%t/wayland-*";
+  # DMS is a Wayland shell, so it must not run in the X11/i3 fallback
+  # session.  Bind it to niri's own unit instead of graphical-session.target:
+  # the systemd --user manager can outlive a session switch (a stale closing
+  # X11 session keeps it alive), so graphical-session.target stays active
+  # from the i3 login and units wanted by it are never started again when
+  # niri comes back.  niri.service is started for every niri session, so DMS
+  # follows it on start and is stopped with it.
+  programs.dank-material-shell.systemd.target = "niri.service";
+
+  # nm-applet is installed system-wide (i3's extraPackages) and autostarts
+  # via xdg-desktop-autostart.  DMS is the only tray on niri, so hiding it
+  # here keeps it out of the niri bar while leaving it untouched elsewhere.
+  systemd.user.services.dms.Service.Environment = [ "DMS_HIDE_TRAYIDS=nm-applet" ];
 
   programs.dank-material-shell = {
     enable = true;

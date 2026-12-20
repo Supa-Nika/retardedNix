@@ -4,6 +4,13 @@
 {
   networking.hostName = hostname;
 
+  programs.bash = {
+    enable = true;
+    sessionVariables = {
+      OPENCODE_ENABLE_EXA = "1";
+    };
+  };
+
   time.timeZone = "Europe/Warsaw";
   i18n.defaultLocale = "en_US.UTF-8";
 

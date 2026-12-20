@@ -13,10 +13,6 @@
     config.boot.kernelPackages.v4l2loopback
   ];
 
-  boot.kernelParams = [
-    "resume_offset=42432512"
-  ];
-
   boot.kernelModules = [
     "v4l2loopback"
     "i2c-dev"
@@ -32,16 +28,14 @@
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-    memoryPercent = 50;
+    # NixOS uses the smaller of memoryPercent and memoryMax, so keep the
+    # percentage high and let memoryMax pin zram at 16 GiB.
+    memoryPercent = 100;
+    memoryMax = 16 * 1024 * 1024 * 1024;
     priority = 100;
   };
 
-  swapDevices = [ {
-    device = "/swapfile";
-    size = 36 * 1024;
-    priority = 1;
-  } ];
-
-  boot.resumeDevice = "/dev/disk/by-uuid/5a3bc9cb-cb7b-47d1-ad41-fd8d4e2bc6ac";
+  # Hibernation is intentionally disabled: no swapfile, no resume device.
+  systemd.sleep.settings.Sleep.AllowHibernation = false;
 
 }

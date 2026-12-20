@@ -13,7 +13,7 @@ include "dms/wpblur.kdl"
 
 output "iiyama Corporation PL2474H 1166804012967" {
     mode "1920x1080@75.001"
-    position x=0 y=90
+    position x=0 y=0
 }
 
 output "PNP(AOC) 25G42E 1322131231233" {
