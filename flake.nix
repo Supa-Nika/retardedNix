@@ -47,6 +47,31 @@
       username = "mieciu";
 
       serverHostname = "radzieckaMaszyna2";
+
+      # Temporary server ("serverTemp" profile): Ryzen 5 3600, 16 GB RAM,
+      # GTX 1660. Shares modules/server with the long-lived server.
+      serverTempHostname = "radzieckaMaszyna3";
+
+      # Both servers use the same home-manager profile and tardbot module;
+      # only the host module and the hostname differ.
+      mkServer = serverName: hostModule: nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs username; hostname = serverName; };
+        modules = [
+          hostModule
+
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = { inherit inputs username; };
+            home-manager.users.${username} = import ./home/server.nix;
+            home-manager.backupFileExtension = "hm-bak";
+          }
+
+          tardbot.nixosModules.default
+        ];
+      };
     in
     {
       nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {
@@ -92,26 +117,14 @@
         ];
       };
 
-      # Headless server (BIOS/GRUB, SATA disk). No desktop or GPU; home-manager is just atuin.
-      nixosConfigurations.${serverHostname} = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit inputs username; hostname = serverHostname; };
-        modules = [
-          ./hosts/server/configuration.nix
+      # Headless long-lived server (BIOS/GRUB, SATA disk). No desktop or GPU;
+      # home-manager is just atuin.
+      nixosConfigurations.${serverHostname} = mkServer serverHostname ./hosts/server/configuration.nix;
 
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs username; };
-            home-manager.users.${username} = import ./home/server.nix;
-            home-manager.backupFileExtension = "hm-bak";
-          }
-
-          tardbot.nixosModules.default
-
-        ];
-      };
+      # Temporary server ("serverTemp"): same baseline, but with an NVIDIA
+      # GTX 1660. Its hardware-configuration.nix is a stub until the real one
+      # from the machine is committed.
+      nixosConfigurations.${serverTempHostname} = mkServer serverTempHostname ./hosts/server-temp/configuration.nix;
 
       nixosConfigurations.waydroid-vm = nixpkgs.lib.nixosSystem {
         inherit system;

@@ -1,4 +1,4 @@
-{ config, pkgs, lib, username, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   imports = [
@@ -8,6 +8,10 @@
     ../../modules/common/base.nix
     ../../modules/common/packages.nix
     ../../modules/common/zerotier.nix
+
+    # shared with the other server hosts (radzieckaMaszyna3)
+    ../../modules/server/common.nix
+    ../../modules/server/packages.nix
   ];
 
   # Legacy BIOS boot (no /boot partition, no NVMe on this machine)
@@ -49,38 +53,8 @@
     };
   };
 
-  networking.firewall = {
-    enable = true;
-    allowPing = true;                 # this is already the default
-    allowedTCPPorts = [ 22 ];         # SSH, add other ports your bot or services need
-  };
-
-  # Polish locale details / keymap
-  i18n.extraLocaleSettings = {
-    LC_ADDRESS = "pl_PL.UTF-8";
-    LC_IDENTIFICATION = "pl_PL.UTF-8";
-    LC_MEASUREMENT = "pl_PL.UTF-8";
-    LC_MONETARY = "pl_PL.UTF-8";
-    LC_NAME = "pl_PL.UTF-8";
-    LC_NUMERIC = "pl_PL.UTF-8";
-    LC_PAPER = "pl_PL.UTF-8";
-    LC_TELEPHONE = "pl_PL.UTF-8";
-    LC_TIME = "pl_PL.UTF-8";
-  };
-
-  services.xserver.xkb = {
-    layout = "pl";
-    variant = "";
-  };
-  console.keyMap = "pl2";
-
-  users.users.${username} = {
-    isNormalUser = true;
-    description = username;
-    extraGroups = [ "wheel" "networkmanager" ];
-  };
-
-  services.openssh.enable = true;
+  # firewall, SSH, locale/keymap and the user account are in
+  # modules/server/common.nix, shared with radzieckaMaszyna3.
 
   services.tardbot = {
     enable = true;

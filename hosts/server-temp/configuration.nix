@@ -1,0 +1,61 @@
+{ config, pkgs, lib, username, ... }:
+
+# radzieckaMaszyna3 -- temporary server ("serverTemp" profile).
+# Ryzen 5 3600 (Zen 2), 16 GB RAM, GTX 1660.
+#
+# It currently runs on the drive from radzieckaMaszyna2, so until it is
+# reinstalled the machine boots the old server config (static 192.168.1.68,
+# home Wi-Fi profile). That is why SSH/ping to .68 fails while on USB
+# tethering. This config uses DHCP via NetworkManager instead.
+{
+  imports = [
+    ./hardware-configuration.nix
+
+    # shared by every machine
+    ../../modules/common/base.nix
+    ../../modules/common/packages.nix
+    ../../modules/common/zerotier.nix
+
+    # shared with radzieckaMaszyna2 (the long-lived server)
+    ../../modules/server/common.nix
+    ../../modules/server/packages.nix
+
+    # NVIDIA driver for the GTX 1660
+    ../../modules/server/nvidia.nix
+  ];
+
+  # Boot loader: unknown until the real hardware config arrives.
+  # UEFI machine:
+  # boot.loader.systemd-boot.enable = true;
+  # boot.loader.efi.canTouchEfiVariables = true;
+  # Legacy BIOS machine (like radzieckaMaszyna2):
+  # boot.loader.grub.enable = true;
+  # boot.loader.grub.device = "/dev/sda";
+
+  # Temporary machine: DHCP is fine. If it ever needs a stable address,
+  # add a NetworkManager profile like radzieckaMaszyna2 has.
+  networking.networkmanager.enable = true;
+
+  # 16 GB RAM: compressed RAM swap means no swap partition is needed.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+  };
+
+  # Optional Discord bot on this machine: it needs /etc/tardbot.env with
+  # DISCORD_TOKEN=... first. The flake already imports the tardbot module
+  # for this host, so uncommenting this is enough.
+  # services.tardbot = {
+  #   enable = true;
+  #   environmentFile = "/etc/tardbot.env";
+  #   modules = [ "music" "general" "r34" "vcmanager" ];
+  #   settings = {
+  #     INTERLEAVE_MODE = "spread";
+  #     YTDLP_CLIENTS = "visionos";
+  #     TEMP_VC_CATEGORY_ID = "1454932444825260262";
+  #     VC_COMMAND_COOLDOWN = "10";
+  #   };
+  # };
+
+  system.stateVersion = "26.05";
+}

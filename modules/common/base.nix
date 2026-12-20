@@ -6,9 +6,10 @@
 
   programs.bash = {
     enable = true;
-    sessionVariables = {
-      OPENCODE_ENABLE_EXA = "1";
-    };
+  };
+
+  environment.sessionVariables = {
+    OPENCODE_ENABLE_EXA = "1";
   };
 
   time.timeZone = "Europe/Warsaw";
