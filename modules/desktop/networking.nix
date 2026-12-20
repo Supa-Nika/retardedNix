@@ -1,7 +1,7 @@
 { ... }:
 
 # Desktop-specific networking (static address on enp2s0).
-# Hostname and ZeroTier live in modules/common.
+# Hostname and the VPN (Tailscale) live in modules/common.
 {
   networking.networkmanager.enable = true;
 

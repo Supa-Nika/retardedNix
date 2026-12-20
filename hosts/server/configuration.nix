@@ -7,7 +7,9 @@
     # shared by every machine
     ../../modules/common/base.nix
     ../../modules/common/packages.nix
-    ../../modules/common/zerotier.nix
+    # ZeroTier disabled in favour of Tailscale
+    # ../../modules/common/zerotier.nix
+    ../../modules/common/tailscale.nix
 
     # shared with the other server hosts (radzieckaMaszyna3)
     ../../modules/server/common.nix

@@ -10,7 +10,9 @@ in
     # shared by every machine
     ../../modules/common/base.nix
     ../../modules/common/packages.nix
-    ../../modules/common/zerotier.nix
+    # ZeroTier disabled in favour of Tailscale
+    # ../../modules/common/zerotier.nix
+    ../../modules/common/tailscale.nix
 
     # desktop-specific
     ../../modules/desktop/boot.nix

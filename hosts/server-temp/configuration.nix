@@ -14,7 +14,9 @@
     # shared by every machine
     ../../modules/common/base.nix
     ../../modules/common/packages.nix
-    ../../modules/common/zerotier.nix
+    # ZeroTier disabled in favour of Tailscale
+    # ../../modules/common/zerotier.nix
+    ../../modules/common/tailscale.nix
 
     # shared with radzieckaMaszyna2 (the long-lived server)
     ../../modules/server/common.nix
