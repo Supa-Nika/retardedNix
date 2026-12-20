@@ -24,6 +24,9 @@
 
     # NVIDIA driver for the GTX 1660
     ../../modules/server/nvidia.nix
+
+    # tmux dashboard (Minecraft console + htop + spare shell) at boot
+    ./mc-dashboard.nix
   ];
 
   # Boot loader: the drive currently installed here is the one from
