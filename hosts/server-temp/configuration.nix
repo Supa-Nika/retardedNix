@@ -40,6 +40,19 @@
   # add a NetworkManager profile like radzieckaMaszyna2 has.
   networking.networkmanager.enable = true;
 
+  # Turn off the motherboard RGB LEDs (Gigabyte B450 AORUS PRO, IT8295 on
+  # the SMBus) at every boot. The controller is only reachable with root
+  # privileges, hence a system service. For the LEDs to stay dark before
+  # Linux boots as well, disable RGB lighting in the BIOS too.
+  systemd.services.gigabyte-leds-off = {
+    description = "Turn off Gigabyte B450 AORUS PRO RGB LEDs";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.python3}/bin/python3 ${./leds-off.py}";
+    };
+  };
+
   # 16 GB RAM: compressed RAM swap means no swap partition is needed.
   zramSwap = {
     enable = true;
