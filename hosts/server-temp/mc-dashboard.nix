@@ -20,6 +20,11 @@
 #     radzieckaMaszyna3:/home/mieciu/serverpack/
 #
 # (No --delete: the server's world/ and logs/ must survive a sync.)
+#
+# The pack's config/c2me.toml also needs
+#   [openclAccel] allowIncompatibilityFallback = true
+# Enderscape's custom density function is not supported by c2me's OpenCL
+# codegen; without the fallback the End would crash the server at startup.
 
 let
   session = "mc";
@@ -40,16 +45,22 @@ let
 
   dashboard = pkgs.writeShellApplication {
     name = "mc-dashboard";
-    runtimeInputs = with pkgs; [ tmux htop bash coreutils ];
+    runtimeInputs = with pkgs; [ tmux htop bash coreutils procps ];
     text = ''
       set -euo pipefail
 
       session="${session}"
       server_dir="${serverDir}"
 
-      # Already running (e.g. service restarted while attached): never
-      # start a second Minecraft instance.
+      # Session already exists (e.g. service restarted while attached):
+      # never start a second Minecraft instance. If the watchdog is no
+      # longer running (it gave up after repeated crashes), revive only the
+      # console pane instead of leaving a dead session behind.
       if tmux has-session -t "$session" 2>/dev/null; then
+        if pgrep -u "$(id -u)" -f 'watchdog\.py' >/dev/null; then
+          exit 0
+        fi
+        tmux respawn-pane -k -t "$session:0.0" -c "$server_dir" "${mcConsole}"
         exit 0
       fi
 
@@ -82,13 +93,18 @@ in
     wantedBy = [ "default.target" ];
 
     # Everything the server scripts need: java for NeoForge, python3 for
-    # watchdog.py, tmux/htop for the panes.
-    path = with pkgs; [ tmux htop jdk21_headless python3 bash coreutils ];
+    # watchdog.py, tmux/htop for the panes. Java 25 is required: the pack's
+    # c2me-opts-accel mod ships class files for Java 25 (class version 69).
+    path = with pkgs; [ tmux htop jdk25_headless python3 bash coreutils ];
 
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
       ExecStart = "${dashboard}/bin/mc-dashboard";
+
+      # c2me's OpenCL accelerator dlopen()s libOpenCL and libnvidia-opencl
+      # by name; both live in the NVIDIA driver path.
+      Environment = [ "LD_LIBRARY_PATH=/run/opengl-driver/lib" ];
 
       # Stopping the unit stops the whole tmux server and its panes.
       # Minecraft gets SIGTERM and saves the world on shutdown.
@@ -97,6 +113,12 @@ in
       TimeoutStopSec = 120;
     };
   };
+
+  # OpenCL for c2me's OpenCL accelerator: ocl-icd is the loader, the NVIDIA
+  # driver provides the vendor library in /run/opengl-driver/lib, and the
+  # ICD file tells the loader which vendor library to use.
+  hardware.graphics.extraPackages = [ pkgs.ocl-icd ];
+  environment.etc."OpenCL/vendors/nvidia.icd".text = "libnvidia-opencl.so.1\n";
 
   # Minecraft server port.
   networking.firewall.allowedTCPPorts = [ 25565 ];
