@@ -1,13 +1,12 @@
-# PLACEHOLDER -- this is NOT the real hardware configuration.
+# TEMPORARY hardware configuration for radzieckaMaszyna3.
 #
-# radzieckaMaszyna3's hardware config will be sent later. Replace this whole
-# file with the real one, generated on the machine:
+# The drive currently installed in this machine comes from radzieckaMaszyna2,
+# so the file systems below are the real UUIDs of that drive (copied from
+# hosts/server/hardware-configuration.nix). The CPU/kernel-module settings are
+# already for this machine's Ryzen 5 3600.
 #
-#   nixos-generate-config --show-hardware-config
-#
-# or copy /etc/nixos/hardware-configuration.nix from the machine. Until then
-# the file systems below are missing on purpose, so this config evaluates but
-# is not safe to switch to.
+# When the real hardware config from this machine arrives, replace this whole
+# file with the output of `nixos-generate-config --show-hardware-config`.
 { config, lib, pkgs, modulesPath, ... }:
 
 {
@@ -16,22 +15,21 @@
   ];
 
   # Ryzen 5 3600 (Zen 2) -- SATA/NVMe/USB controllers are probed at boot.
+  # "ahci" covers the SATA drive currently installed here.
   boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "nvme" "usbhid" "uas" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
-  # TODO: paste the real values from nixos-generate-config, e.g.
-  # fileSystems."/" = {
-  #   device = "/dev/disk/by-uuid/...";
-  #   fsType = "ext4";
-  # };
-  # fileSystems."/boot" = {
-  #   device = "/dev/disk/by-uuid/...";
-  #   fsType = "vfat";
-  #   options = [ "fmask=0077" "dmask=0077" ];
-  # };
-  # swapDevices = [ ];
+  # From the radzieckaMaszyna2 drive currently installed here.
+  fileSystems."/" = {
+    device = "/dev/disk/by-uuid/0156ee0a-9cc1-46e8-ad3f-9921c42fd39b";
+    fsType = "ext4";
+  };
+
+  swapDevices = [
+    { device = "/dev/disk/by-uuid/589b4f5b-1511-4890-ad83-ece1bd9c5030"; }
+  ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 

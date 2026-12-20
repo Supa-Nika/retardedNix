@@ -122,8 +122,8 @@
       nixosConfigurations.${serverHostname} = mkServer serverHostname ./hosts/server/configuration.nix;
 
       # Temporary server ("serverTemp"): same baseline, but with an NVIDIA
-      # GTX 1660. Its hardware-configuration.nix is a stub until the real one
-      # from the machine is committed.
+      # GTX 1660. Its hardware-configuration.nix currently reuses the
+      # radzieckaMaszyna2 drive's UUIDs until the real one is committed.
       nixosConfigurations.${serverTempHostname} = mkServer serverTempHostname ./hosts/server-temp/configuration.nix;
 
       nixosConfigurations.waydroid-vm = nixpkgs.lib.nixosSystem {

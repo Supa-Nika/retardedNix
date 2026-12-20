@@ -24,13 +24,12 @@
     ../../modules/server/nvidia.nix
   ];
 
-  # Boot loader: unknown until the real hardware config arrives.
-  # UEFI machine:
-  # boot.loader.systemd-boot.enable = true;
-  # boot.loader.efi.canTouchEfiVariables = true;
-  # Legacy BIOS machine (like radzieckaMaszyna2):
-  # boot.loader.grub.enable = true;
-  # boot.loader.grub.device = "/dev/sda";
+  # Boot loader: the drive currently installed here is the one from
+  # radzieckaMaszyna2, which boots through legacy-BIOS GRUB on /dev/sda.
+  # Enable the same setup so this config is bootable now; if the machine's
+  # own hardware config says UEFI, switch to systemd-boot instead.
+  boot.loader.grub.enable = true;
+  boot.loader.grub.device = "/dev/sda";
 
   # Temporary machine: DHCP is fine. If it ever needs a stable address,
   # add a NetworkManager profile like radzieckaMaszyna2 has.
