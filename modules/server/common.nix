@@ -17,6 +17,13 @@
     enable = true;
     allowPing = true;            # this is already the default
     allowedTCPPorts = [ 22 ];    # SSH, add other ports your bot or services need
+
+    # Ports reachable over the Tailscale interface: Minecraft (25565/TCP)
+    # and Simple Voice Chat (24454/UDP).
+    interfaces."tailscale0" = {
+      allowedTCPPorts = [ 25565 ];
+      allowedUDPPorts = [ 24454 ];
+    };
   };
 
   # Polish locale details / keymap
