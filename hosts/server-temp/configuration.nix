@@ -29,6 +29,14 @@
     ./mc-dashboard.nix
   ];
 
+  security.sudo.extraRules = [{
+    users = [ "mieciu" ];
+    commands = [{
+      command = "/run/current-system/sw/bin/shutdown -h now";
+      options = [ "NOPASSWD" ];
+    }];
+  }];
+
   # Boot loader: the drive currently installed here is the one from
   # radzieckaMaszyna2, which boots through legacy-BIOS GRUB on /dev/sda.
   # Enable the same setup so this config is bootable now; if the machine's
